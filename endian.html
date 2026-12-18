@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Encoding Trickery</title>
+<meta name="description" content="Two bytes — FF FE, the characters ÿþ stored as ANSI — tell a browser this file is UTF-16LE, so plain text like tragic renders as 牴条捩. Crack your own text live.">
+<style>
+:root{color-scheme:light dark;--bg:#f4efe8;--surface:#fdfcfa;--text:#1a1512;--dim:#6f6255;--border:#ddd2c2;--accent:#c0392b;--on-accent:#fff8f2;--accent2:#2c3e6b}
+@media(prefers-color-scheme:dark){:root{--bg:#14100e;--surface:#1f1a17;--text:#f3ece4;--dim:#a89a8c;--border:#3a322b;--accent:#e4572e;--accent2:#8fa8d8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+main{max-width:48rem;margin:0 auto;padding:2rem 1rem 4rem}
+.serif{font-family:Palatino,"Iowan Old Style","Palatino Linotype",Georgia,serif}
+.mono{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
+h1{font-family:Palatino,"Iowan Old Style",Georgia,serif;font-size:clamp(1.9rem,6vw,2.5rem);line-height:1.15;margin:0}
+h2{font-family:Palatino,"Iowan Old Style",Georgia,serif;font-size:1.5rem;margin:0}
+.accent{color:var(--accent)} .accent2{color:var(--accent2)} .dim{color:var(--dim)}
+header{position:relative;padding-top:.5rem}
+.stamp{position:absolute;top:0;right:0;transform:rotate(6deg);border:2px solid var(--accent);color:var(--accent);padding:.2rem .5rem;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:1.1rem;opacity:.85}
+.lede{margin:1rem 0 0;max-width:36rem;color:var(--dim);font-size:1rem;line-height:1.55}
+section{margin-top:2.5rem}
+label.lab{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;font-weight:700;letter-spacing:.02em}
+input[type=text]{width:100%;margin-top:.5rem;border:2px solid var(--text);background:var(--surface);color:var(--text);padding:.8rem 1rem;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.5rem;box-shadow:4px 4px 0 var(--border);outline:none;min-height:3.5rem}
+input[type=text]:focus{border-color:var(--accent)}
+input.glyphs{border-color:var(--accent2);font-family:Palatino,Georgia,serif;box-shadow:none}
+.presets{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.75rem}
+button,select{min-height:2.5rem;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.preset{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:.4rem .8rem}
+.preset[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.alert{margin-top:.75rem;border:1px solid var(--accent);background:var(--surface);padding:.6rem .8rem;font-size:.9rem}
+.specimen{position:relative;margin-top:1.5rem;border:1px solid var(--border);background:var(--surface);padding:2rem 1rem;box-shadow:6px 6px 0 var(--border);text-align:center;overflow:hidden}
+.hexline{position:absolute;top:.6rem;left:1rem;right:1rem;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;color:var(--dim);opacity:.75;word-break:break-all;text-align:left}
+.big{font-family:Palatino,Georgia,serif;font-size:clamp(3rem,13vw,4.5rem);line-height:1.2;word-break:break-all;margin:1.6rem 0 0}
+.big.empty{font-size:1.4rem;color:var(--dim);font-style:italic}
+.rawline{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1rem;word-break:break-all;margin:1rem 0 0}
+.meta{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.75rem;color:var(--dim);margin:.3rem 0 0}
+.controls{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-top:1.5rem}
+.seg{display:flex;border:1px solid var(--border);background:var(--surface)}
+.seg button{border:0;background:transparent;color:var(--text);padding:.5rem .8rem}
+.seg button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+select{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:.4rem .5rem}
+.note{font-size:.9rem;color:var(--dim);line-height:1.5}
+.linkbtn{background:none;border:0;color:var(--accent);text-decoration:underline;text-underline-offset:2px;padding:.3rem .2rem;min-height:2.25rem}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:.7rem 1rem}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700;font-size:1rem;padding:.7rem 1.3rem}
+.btn.outline{border:2px solid var(--accent);color:var(--accent);font-weight:700;font-size:1rem;padding:.7rem 1.3rem;background:transparent}
+#notice{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;color:var(--dim);min-height:1.4em;margin-top:.6rem}
+.table{margin-top:.75rem;border:1px solid var(--border);background:var(--surface)}
+.row{display:grid;grid-template-columns:1fr auto auto 3rem;gap:1rem;align-items:center;padding:.5rem 1rem;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:0}
+.row.head{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;color:var(--dim)}
+.row .pair{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.1rem}
+.row .bytes,.row .cp{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem}
+.row .bytes{color:var(--dim)}
+.row .glyph{font-family:Palatino,Georgia,serif;font-size:1.8rem;text-align:right}
+@media(min-width:640px){.row{grid-template-columns:2rem 1fr auto auto 3rem}.num{display:block!important}}
+.num{display:none;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;color:var(--dim)}
+.decode-row{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;border:1px solid var(--border);background:var(--surface);padding:.8rem 1rem;margin-top:.5rem}
+.decode-row .tag{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;color:var(--dim)}
+.decode-row .val{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.1rem;word-break:break-all}
+.decode-row .linkbtn{margin-left:auto;color:var(--accent2)}
+ol.why{margin:.75rem 0 0;padding-left:0;list-style:none}
+ol.why li{margin-bottom:.8rem;line-height:1.55}
+ol.why .n{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--accent)}
+.breakbox{margin-top:1rem;border:1px solid var(--accent);background:var(--surface);padding:.9rem 1rem;font-size:.92rem;line-height:1.55}
+ul.saved{list-style:none;margin:.75rem 0 0;padding:0}
+ul.saved li{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;border:1px solid var(--border);background:var(--surface);padding:.8rem 1rem;margin-bottom:.5rem}
+ul.saved .g{font-family:Palatino,Georgia,serif;font-size:1.5rem;word-break:break-all}
+ul.saved .t{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;color:var(--dim)}
+ul.saved .ops{margin-left:auto;display:flex;gap:.4rem}
+footer{margin-top:3.5rem;border-top:1px solid var(--border);padding-top:1rem;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;color:var(--dim);line-height:1.7}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<main id="top">
+<header>
+<div class="stamp" aria-hidden="true">ÿþ</div>
+<h1>Type it plain.<br>Read it <span class="accent">cracked</span>.</h1>
+<p class="lede">Two bytes — <span class="mono" style="color:var(--text)">FF FE</span>, the characters <span class="mono" style="color:var(--text)">ÿþ</span> (00255, 00254) stored as ANSI — tell a browser “this file is UTF-16LE”. It then reads your plain text two bytes at a time, and every pair becomes one foreign glyph. <span class="mono" style="color:var(--text)">tragic</span> becomes <span class="serif" style="color:var(--text);font-size:1.15em">牴条捩</span>.</p>
+</header>
+
+<section aria-label="Crack your text" style="margin-top:1.5rem">
+<label class="lab" for="plain">YOUR TEXT <span class="dim" style="font-weight:400">— letters, digits, spaces, punctuation</span></label>
+<input type="text" id="plain" value="tragic" placeholder="tragic" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your text to crack">
+<div class="presets"><span class="mono dim" style="font-size:.75rem">try:</span><span id="presets"></span></div>
+<p class="alert" id="dropped" role="alert" hidden></p>
+
+<div class="specimen" aria-label="Cracked preview">
+<p class="hexline" id="hexline" aria-hidden="true"></p>
+<p class="big" id="big"></p>
+<p class="rawline" id="rawline"></p>
+<p class="meta" id="meta"></p>
+</div>
+
+<div class="controls">
+<div class="seg" role="group" aria-label="Byte order">
+<button type="button" id="mode-le" aria-pressed="true" aria-label="Little-endian, FF FE, the classic trick">FF FE · ÿþ</button>
+<button type="button" id="mode-be" aria-pressed="false" aria-label="Big-endian, FE FF, the mirror trick">FE FF · þÿ</button>
+</div>
+<label id="padwrap" class="mono" style="font-size:.9rem;display:none;align-items:center;gap:.5rem">pad byte †
+<select id="pad" aria-label="Pad character for odd-length text">
+<option value="!">! — symbol glyph</option>
+<option value=".">. — punctuation glyph</option>
+<option value="x">x — CJK glyph</option>
+<option value=" ">space — often invisible</option>
+</select></label>
+</div>
+<p class="note" id="padnote" hidden></p>
+
+<div class="actions">
+<button type="button" class="btn primary" id="dl-html" aria-label="Download cracked file as HTML">↓ .html</button>
+<button type="button" class="btn outline" id="dl-txt" aria-label="Download cracked file as text">↓ .txt</button>
+<button type="button" class="btn" id="copy-glyphs" aria-label="Copy cracked glyphs">copy glyphs</button>
+<button type="button" class="btn" id="copy-raw">copy ÿþ+text</button>
+<button type="button" class="btn" id="save" aria-label="Save this creation for this session">☆ save</button>
+</div>
+<p id="notice" role="status"></p>
+</section>
+
+<section aria-label="Byte pair breakdown" id="breakdown">
+<h2>How each pair cracks</h2>
+<div class="table" id="table"></div>
+<p class="note">The <em>second</em> character of each pair picks the neighbourhood: a lowercase letter lands in CJK (U+61xx–U+7Axx), an uppercase in earlier CJK, a digit among kana and friends, and a space among punctuation — sometimes invisible. Rearrange your words and the script changes.</p>
+</section>
+
+<section aria-label="Decode cracked glyphs">
+<h2>Uncrack it <span class="accent2">— the reverse trick</span></h2>
+<p class="note">Paste cracked glyphs and split each one back into its two bytes. Both byte orders are shown; the readable one is your text.</p>
+<label class="sr" for="rev">Cracked glyphs to decode</label>
+<input type="text" class="glyphs" id="rev" value="牴条捩" placeholder="牴条捩" autocomplete="off" spellcheck="false" aria-label="Cracked glyphs to decode">
+<div id="decoded"></div>
+</section>
+
+<section aria-label="How the trick works">
+<h2>Why it works</h2>
+<ol class="why">
+<li><span class="n">1.</span> <span class="mono">FF FE</span> is the byte order mark for UTF-16LE. Stored as ANSI, those bytes are exactly the characters <span class="mono">ÿ</span> (00255) and <span class="mono">þ</span> (00254) — the two initial characters before “tragic”.</li>
+<li><span class="n">2.</span> A browser that sees the BOM trusts it over everything else and reads the rest of the file two bytes at a time, little-endian: first byte is the low half, second byte the high half of a code point.</li>
+<li><span class="n">3.</span> Your ASCII pairs become code points like <span class="mono">U+7274</span> — real CJK characters. Nothing is encrypted; every byte of your text is still in the file, just read in the wrong script.</li>
+</ol>
+<p class="breakbox"><strong>The one way to break it:</strong> saving <span class="mono">ÿþ</span> as UTF-8 text. Then the bytes become <span class="mono">C3 BF C3 BE</span>, no BOM is recognised, and the spell fails. The downloads here write the raw bytes <span class="mono">FF FE</span> directly, so they always work. If you paste <span class="mono">ÿþ</span>+text into an editor yourself, save it as ANSI / Windows-1252, never UTF-8.</p>
+</section>
+
+<section aria-label="Saved creations">
+<h2>Saved cracks</h2>
+<p class="note" id="saved-empty">Nothing saved yet. Crack something worth keeping and press ☆ save. Saves live in this tab only — download the .html or .txt to keep a crack for good.</p>
+<ul class="saved" id="saved"></ul>
+</section>
+
+<footer>
+FF FE + your words, stored as ANSI. The marks are innocent; the reading system decides what they say.<br>
+Trick kept for years by daedryk (Zoran Pleterski) — tool built with Zora, his Muse
+</footer>
+</main>
+
+<script>
+var PRESETS=["tragic","zora","triglav","daedryk","aemona invicta","hello world"];
+var mode="le", saved=[];
+var $=function(id){return document.getElementById(id)};
+function hex(b){return b.toString(16).toUpperCase().padStart(2,"0")}
+function showChar(c){return c===" "?"␣":c}
+function isInvisible(cp){return cp<=0x20||(cp>=0x7f&&cp<=0xa0)||(cp>=0x2000&&cp<=0x200f)||(cp>=0x2028&&cp<=0x202f)||cp===0x205f||(cp>=0x2060&&cp<=0x206f)||cp===0x3000||cp===0xfeff}
+function crack(raw,m,padChar){
+  var dropped=[],clean="",i,ch,code;
+  for(i=0;i<raw.length;i++){ch=raw[i];code=raw.charCodeAt(i);
+    if(code>=0x20&&code<=0x7e)clean+=ch;else if(dropped.indexOf(ch)<0)dropped.push(ch);}
+  var bytes=[];for(i=0;i<clean.length;i++)bytes.push(clean.charCodeAt(i));
+  var padded=bytes.length%2===1;
+  var full=padded?bytes.concat([padChar.charCodeAt(0)]):bytes.slice();
+  var pairs=[];
+  for(i=0;i+1<full.length;i+=2){var a=full[i],b=full[i+1];
+    var cp=m==="le"?(a|(b<<8)):((a<<8)|b);
+    pairs.push({a:String.fromCharCode(a),b:String.fromCharCode(b),aByte:a,bByte:b,codePoint:cp,glyph:String.fromCharCode(cp),bIsPad:padded&&i+2===full.length});}
+  var bom=m==="le"?[0xff,0xfe]:[0xfe,0xff];
+  return{clean:clean,dropped:dropped,bytes:bytes,padded:padded,pairs:pairs,
+    result:pairs.map(function(p){return p.glyph}).join(""),fileBytes:bom.concat(full)};
+}
+function decode(t,m){var text="",bad=0,i,cp,first,second,j,byte;
+  for(i=0;i<t.length;i++){cp=t.charCodeAt(i);
+    first=m==="le"?(cp&0xff):(cp>>8);second=m==="le"?(cp>>8):(cp&0xff);
+    var arr=[first,second];
+    for(j=0;j<2;j++){byte=arr[j];
+      if(byte>=0x20&&byte<=0x7e)text+=String.fromCharCode(byte);else{text+="�";bad++;}}}
+  return{text:text,bad:bad};}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function notice(msg){$("notice").textContent=msg}
+function current(){return crack($("plain").value,mode,$("pad").value)}
+
+function render(){
+  var c=current(),padChar=$("pad").value;
+  var bomChars=mode==="le"?"ÿþ":"þÿ",bomHex=mode==="le"?"FF FE":"FE FF";
+  var has=c.clean.length>0;
+  $("mode-le").setAttribute("aria-pressed",mode==="le");
+  $("mode-be").setAttribute("aria-pressed",mode==="be");
+  // presets pressed state
+  var btns=$("presets").children;
+  for(var i=0;i<btns.length;i++)btns[i].setAttribute("aria-pressed",$("plain").value===PRESETS[i]);
+  // dropped
+  if(c.dropped.length){$("dropped").hidden=false;
+    $("dropped").textContent="Left out "+c.dropped.map(function(x){return "“"+x+"”"}).join(", ")+" — only single-byte ASCII survives this trick. Try the plain letter instead (č → c, š → s, ž → z).";
+  }else $("dropped").hidden=true;
+  // specimen
+  $("hexline").textContent=c.fileBytes.map(hex).join(" ");
+  var big=$("big");
+  if(has){big.className="big";big.setAttribute("aria-label","Cracked result: "+c.result);
+    big.innerHTML=c.pairs.map(function(p){
+      return isInvisible(p.codePoint)?'<span class="dim" title="U+'+p.codePoint.toString(16).toUpperCase()+' (invisible)">◌</span>':esc(p.glyph);
+    }).join("");
+  }else{big.className="big empty";big.removeAttribute("aria-label");big.textContent="your glyphs will appear here…";}
+  $("rawline").innerHTML='<span class="accent" style="font-weight:700">'+bomChars+'</span>'+esc(c.clean)+(c.padded?'<span class="accent">'+esc(showChar(padChar))+'†</span>':"");
+  $("meta").textContent=c.bytes.length+" byte"+(c.bytes.length===1?"":"s")+" · "+(c.padded?"odd — needs a pad byte †":"even — pairs cleanly")+" · BOM "+bomHex;
+  // pad controls
+  $("padwrap").style.display=c.padded?"inline-flex":"none";
+  if(c.padded){$("padnote").hidden=false;
+    $("padnote").innerHTML='Odd length: the last byte has no partner, so one pad byte is appended in the file — decoding will reveal it. Or add your own punctuation to make it even, like <button type="button" class="linkbtn mono" id="make-even" aria-label="Append exclamation mark to make it even length">'+esc(c.clean)+'!</button>';
+    $("make-even").onclick=function(){$("plain").value=c.clean+"!";render();$("plain").focus()};
+  }else $("padnote").hidden=true;
+  // buttons
+  ["dl-html","dl-txt","copy-glyphs","copy-raw","save"].forEach(function(id){$(id).disabled=!has});
+  $("copy-raw").textContent="copy "+bomChars+"+text";
+  $("copy-raw").setAttribute("aria-label","Copy "+bomChars+" plus your text for an ANSI editor");
+  // breakdown
+  $("breakdown").style.display=has?"":"none";
+  var html='<div class="row head"><span class="num">#</span><span>pair</span><span>bytes</span><span>code point</span><span style="text-align:right">glyph</span></div>';
+  c.pairs.forEach(function(p,i){
+    html+='<div class="row"><span class="num">'+(i+1)+'</span><span class="pair">'+esc(showChar(p.a))+esc(showChar(p.b))+(p.bIsPad?'<span class="accent">†</span>':"")+'</span><span class="bytes">'+hex(p.aByte)+" "+hex(p.bByte)+'</span><span class="cp">U+'+p.codePoint.toString(16).toUpperCase().padStart(4,"0")+'</span><span class="glyph">'+(isInvisible(p.codePoint)?'<span class="dim">◌</span>':esc(p.glyph))+"</span></div>";
+  });
+  $("table").innerHTML=html;
+  renderDecode();
+}
+function renderDecode(){
+  var t=$("rev").value;
+  var rows=[{label:"FF FE reading",d:decode(t,"le")},{label:"FE FF reading",d:decode(t,"be")}];
+  $("decoded").innerHTML=rows.map(function(r,i){
+    var h='<div class="decode-row"><span class="tag">'+r.label+'</span><span class="val">'+esc(r.d.text||"—")+"</span>";
+    if(r.d.bad>0)h+='<span class="tag">('+r.d.bad+" byte"+(r.d.bad===1?"":"s")+" not plain ASCII)</span>";
+    if(r.d.text&&r.d.bad===0)h+='<button type="button" class="linkbtn" data-crack="'+i+'" aria-label="Send '+esc(r.d.text)+' to the cracker">crack it again ↑</button>';
+    return h+"</div>";
+  }).join("");
+  var btns=$("decoded").querySelectorAll("[data-crack]");
+  btns.forEach(function(b){b.onclick=function(){
+    $("plain").value=rows[+b.getAttribute("data-crack")].d.text;render();
+    window.scrollTo({top:0,behavior:"smooth"});};});
+}
+function downloadFile(text,m,padChar,ext){
+  var c=crack(text,m,padChar);
+  // Raw ANSI bytes via Uint8Array — never UTF-8, or ÿþ becomes C3 BF C3 BE and the trick breaks.
+  var blob=new Blob([new Uint8Array(c.fileBytes)],{type:"application/octet-stream"});
+  var url=URL.createObjectURL(blob);
+  var slug=text.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)||"cracked";
+  var a=document.createElement("a");a.href=url;a.download=slug+"."+ext;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},1000);
+}
+function copyText(value,label){
+  function done(ok){notice(ok?"Copied "+label+".":"Couldn't copy "+label+" — select it by hand.")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(value).then(function(){done(true)},function(){fallback()});
+  }else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=value;
+    ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
+    var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+    ta.remove();done(ok);}
+}
+function renderSaved(){
+  $("saved-empty").style.display=saved.length?"none":"";
+  $("saved").innerHTML=saved.map(function(s,i){
+    var c=crack(s.text,s.mode,s.padChar);
+    return '<li><span class="g">'+esc(c.result)+'</span><span class="t">'+(s.mode==="le"?"ÿþ":"þÿ")+esc(s.text)+'</span><span class="ops">'+
+    '<button type="button" class="linkbtn" data-load="'+i+'" aria-label="Load '+esc(s.text)+' into the cracker">load</button>'+
+    '<button type="button" class="linkbtn" data-dl="'+i+'" aria-label="Download '+esc(s.text)+' as HTML">↓ .html</button>'+
+    '<button type="button" class="linkbtn" data-del="'+i+'" aria-label="Delete saved creation '+esc(s.text)+'" style="color:var(--dim)">delete</button></span></li>';
+  }).join("");
+  $("saved").querySelectorAll("[data-load]").forEach(function(b){b.onclick=function(){
+    var s=saved[+b.getAttribute("data-load")];
+    $("plain").value=s.text;mode=s.mode;$("pad").value=s.padChar;render();
+    notice("Loaded “"+s.text+"”.");window.scrollTo({top:0,behavior:"smooth"});};});
+  $("saved").querySelectorAll("[data-dl]").forEach(function(b){b.onclick=function(){
+    var s=saved[+b.getAttribute("data-dl")];downloadFile(s.text,s.mode,s.padChar,"html");};});
+  $("saved").querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){
+    saved.splice(+b.getAttribute("data-del"),1);renderSaved();};});
+}
+
+// presets
+$("presets").innerHTML=PRESETS.map(function(p,i){
+  return '<button type="button" class="preset" data-preset="'+i+'" aria-pressed="false" aria-label="Try '+esc(p)+'">'+esc(p)+"</button>";
+}).join(" ");
+$("presets").querySelectorAll("[data-preset]").forEach(function(b){
+  b.onclick=function(){$("plain").value=PRESETS[+b.getAttribute("data-preset")];render()};});
+
+$("plain").addEventListener("input",render);
+$("rev").addEventListener("input",renderDecode);
+$("pad").addEventListener("change",render);
+$("mode-le").onclick=function(){mode="le";render()};
+$("mode-be").onclick=function(){mode="be";render()};
+$("dl-html").onclick=function(){downloadFile(current().clean,mode,$("pad").value,"html");notice("Downloaded the .html — open it in a browser and watch it lie.")};
+$("dl-txt").onclick=function(){downloadFile(current().clean,mode,$("pad").value,"txt");notice("Downloaded the .txt — raw ANSI bytes, BOM first.")};
+$("copy-glyphs").onclick=function(){copyText(current().result,"the cracked glyphs")};
+$("copy-raw").onclick=function(){var c=current();var bom=mode==="le"?"ÿþ":"þÿ";
+  copyText(bom+c.clean+(c.padded?$("pad").value:""),bom+" + text")};
+$("save").onclick=function(){var c=current();
+  saved.unshift({text:c.clean,mode:mode,padChar:$("pad").value});renderSaved();
+  notice("Saved “"+c.clean+"” → "+c.result+" (this tab only)")};
+render();renderSaved();
+</script>
+</body>
+</html>
