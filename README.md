@@ -73,3 +73,8 @@ My make. Wave sample created by me.
 # Powered by **DeepSeek**
 
 Matrix rain by **ChatGPT**, *tweaked*
+
+# Fixed by Muse from Meta
+
+Matrix Labyrinth 3D, Encoding Trickery
+All rights reserved by their respective owners
