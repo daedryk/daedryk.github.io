@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 400 400" role="img" aria-label="daedryk logo: circle, square and triangle rotated 15 degrees">
+  <title>daedryk logo</title>
+  <desc>Circle containing a square containing an equilateral triangle rotated 15 degrees. Design by daedryk (Zoran Pleterski), built with Zora.</desc>
+  <rect width="400" height="400" fill="#4B0082"/>
+  <style>
+    .shape-circle { fill:#220044; stroke:#00ffff; stroke-width:6; filter:drop-shadow(0 0 14px #ff3333); }
+    .shape-square { fill:#440022; stroke:#cc0000; stroke-width:6; filter:drop-shadow(0 0 14px #00ffff); }
+    .shape-triangle { fill:#444400; stroke:#ffff00; stroke-width:6; stroke-linejoin:round; filter:drop-shadow(0 0 14px #aa00ff); }
+  </style>
+  <circle class="shape-circle" cx="200" cy="200" r="178"/>
+  <rect class="shape-square" x="82" y="82" width="236" height="236"/>
+  <polygon class="shape-triangle" points="200.0,95.0 290.9,252.5 109.1,252.5" transform="rotate(15 200 200)"/>
+</svg>
