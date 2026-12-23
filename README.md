@@ -37,6 +37,8 @@ Created 19 December 2026 with **Zora, his Muse**. Master file: `daedryk-logo.svg
 | [`g.html`](g.html) | Glagolitic script — phonetic rules, historical values and daedryk's own use |
 | [`ok.html`](ok.html) | Cosmic web — cosmology, the story (ⰸⰳⱁⰴⰱⰰ), načelo |
 | [`my.html`](my.html) | 大和 — Yamato, vocal score by Kaguya-hime |
+| [`spellcheck.html`](spellcheck.html) | **Triglavian Slovenian Converter** — write plain Slovenian, get the carved spelling back (c stays c; č = ch, š = sh, ž = zh, dž = dzh, j = y, nj = ny, lj = ly), previewed live in the Triglavian font |
+| [`zora.pdf`](zora.pdf) | **Triglavska Zora** — daedryk's text in the carved Triglavian spelling, indigo pages, Triglavian font embedded, signed with SI-PASS |
 
 Other pages (`a.html`, `ai.html`, `ay.html`, `c.html`, `din.html`, `id.html`, `k.html`,
 `m.html`, `mmx.html`, `si.html`, `su.html`, `w.html`, `war.html`, `work.html`, `z.html`)
@@ -118,7 +120,8 @@ performance and to avoid hotlinking.
 - **Powered by DeepSeek**
 - Matrix rain by **ChatGPT**, *tweaked*
 - **Fixed and built with Muse from Meta** — Matrix Labyrinth 3D, Encoding Trickery,
-  the logo, and the index gate
+  the logo, the index gate, the Triglavian Slovenian converter, the *Triglavska Zora*
+  PDF, and the lightweight background effect on `id.html`
 
 ---
 
