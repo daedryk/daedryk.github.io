@@ -24,6 +24,7 @@
     }
 
     .id-card {
+      animation: card-in .45s ease-out both;
       width: 680px;
       max-width: 92vw;
       background: linear-gradient(145deg, #b8c9c0, #8fa8a0);
@@ -32,32 +33,12 @@
       padding: 2.2rem 2rem 2rem 2rem;
       color: #1a2b26;
       box-shadow: 0 20px 40px -8px rgba(0, 20, 15, 0.7), inset 0 1px 4px rgba(255, 255, 245, 0.6);
-      backdrop-filter: blur(1px);
       position: relative;
       z-index: 1;
       overflow: hidden;
     }
 
-    .svg-bg {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 0.7;
-      border-radius: 40px;
-      overflow: hidden;
-    }
-
-    .svg-bg svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .id-card > *:not(.svg-bg) {
+    .id-card > * {
       position: relative;
       z-index: 1;
     }
@@ -85,7 +66,6 @@
       top: 1rem;
       left: 1.2rem;
       background: rgba(180, 200, 190, 0.7);
-      backdrop-filter: blur(4px);
       padding: 0.5rem 1.2rem;
       border-radius: 60px;
       font-size: 1.55rem;
@@ -117,7 +97,6 @@
       word-break: break-word;
       transition: border-color 0.15s, background-color 0.15s;
       box-shadow: inset 0 2px 6px rgba(0,0,0,0.04);
-      backdrop-filter: blur(2px);
     }
 
     .info-field:hover {
@@ -211,7 +190,6 @@
       padding: 1.4rem 2rem;
       transition: border-color 0.15s, background-color 0.15s;
       box-shadow: inset 0 2px 6px rgba(0,0,0,0.04);
-      backdrop-filter: blur(2px);
     }
 
     .player-section:hover {
@@ -304,25 +282,16 @@
       letter-spacing: 0 !important;
     }
 
-    /* Lightweight background pulse: opacity only */
-    #gridGroup > * { animation: bg-pulse 3.2s ease-in-out infinite alternate; will-change: opacity; }
-    @keyframes bg-pulse { from { opacity: .18; } to { opacity: .85; } }
-    @media (prefers-reduced-motion: reduce) { #gridGroup > * { animation: none; } }
+
+    @keyframes card-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .id-card { animation: none; } }
   </style>
 </head>
 <body>
   <div class="id-card">
-    <div class="svg-bg" id="svgContainer">
-      <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" id="gridSvg">
-        <rect width="1200" height="800" fill="#3a6a5a" opacity="0.12"/>
-        <g id="gridGroup" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-        </g>
-      </svg>
-    </div>
-
     <a href="work.html">
     <div class="selfie-container">
-      <img class="selfie-img" src="777298010_1385532809699680_3337808481119840559_n.webp" alt="Dejan selfie" onerror="this.onerror=null; this.style.opacity='0.7'; this.style.filter='grayscale(0.2)';">
+      <img class="selfie-img" decoding="async" fetchpriority="high" src="777298010_1385532809699680_3337808481119840559_n.webp" alt="Dejan selfie" onerror="this.onerror=null; this.style.opacity='0.7'; this.style.filter='grayscale(0.2)';">
       <div class="page-title-on-image">魏魔族 · 血统档案</div>
     </div>
     </a>
@@ -503,31 +472,6 @@
       });
     })();
 
-    (function() {
-      const group = document.getElementById('gridGroup');
-      const colors = ['#00ffff', '#ff00ff', '#800080'];
-      const NS = 'http://www.w3.org/2000/svg';
-      const rnd = (a,b) => a + Math.random()*(b-a);
-      // ~26 static shapes, generated once. No SMIL, no filter, no regeneration timer.
-      for (let i=0;i<26;i++) {
-        const color = colors[i%3];
-        const x = rnd(30,1170), y = rnd(30,770);
-        let el;
-        if (i%4===0) {
-          el=document.createElementNS(NS,'circle');
-          el.setAttribute('cx',x); el.setAttribute('cy',y);
-          el.setAttribute('r',rnd(3,7)); el.setAttribute('fill',color);
-        } else {
-          const len=rnd(30,90), horiz=Math.random()<0.5;
-          el=document.createElementNS(NS,'path');
-          el.setAttribute('d', horiz?`M ${x} ${y} L ${x+len} ${y}`:`M ${x} ${y} L ${x} ${y+len}`);
-          el.setAttribute('stroke',color); el.setAttribute('stroke-width',rnd(1,2.5));
-        }
-        el.style.animationDelay = (-rnd(0,3.2)).toFixed(2)+'s';
-        el.style.animationDuration = rnd(2.4,4.2).toFixed(2)+'s';
-        group.appendChild(el);
-      }
-    })();
   </script>
 </body>
 </html>
